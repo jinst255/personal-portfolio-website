@@ -1,7 +1,11 @@
 let activeCategory = "python";
 let showCodeReadyOnly = false;
-const FILTER_ANIMATION_MS = 240;
-const REFLOW_ANIMATION_MS = 260;
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const isLowPowerDevice =
+    (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)
+    || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+const FILTER_ANIMATION_MS = prefersReducedMotion ? 0 : (isLowPowerDevice ? 140 : 220);
+const REFLOW_ANIMATION_MS = prefersReducedMotion ? 0 : (isLowPowerDevice ? 160 : 240);
 const hideTimers = new WeakMap();
 
 function captureVisibleRects(cards) {
@@ -17,7 +21,12 @@ function captureVisibleRects(cards) {
 }
 
 function animateVisibleCardReflow(previousRects) {
+    if (REFLOW_ANIMATION_MS === 0) {
+        return;
+    }
+
     const visibleCards = document.querySelectorAll(".project-card:not([hidden])");
+    const movingCards = [];
 
     visibleCards.forEach((card) => {
         const firstRect = previousRects.get(card);
@@ -34,20 +43,28 @@ function animateVisibleCardReflow(previousRects) {
         }
 
         card.style.transition = "none";
-        card.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+        card.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0)`;
         card.style.willChange = "transform";
+        movingCards.push(card);
+    });
 
-        window.requestAnimationFrame(() => {
+    if (!movingCards.length) {
+        return;
+    }
+
+    window.requestAnimationFrame(() => {
+        movingCards.forEach((card) => {
             card.style.transition = `transform ${REFLOW_ANIMATION_MS}ms cubic-bezier(0.2, 0.7, 0.2, 1)`;
-            card.style.transform = "";
-
-            const cleanup = () => {
-                card.style.transition = "";
-                card.style.willChange = "";
-            };
-
-            card.addEventListener("transitionend", cleanup, { once: true });
+            card.style.transform = "translate3d(0, 0, 0)";
         });
+
+        window.setTimeout(() => {
+            movingCards.forEach((card) => {
+                card.style.transition = "";
+                card.style.transform = "";
+                card.style.willChange = "";
+            });
+        }, REFLOW_ANIMATION_MS + 40);
     });
 }
 
@@ -68,12 +85,16 @@ function showCard(card) {
     }
 
     card.hidden = false;
+
+    if (FILTER_ANIMATION_MS === 0) {
+        card.classList.remove("is-entering");
+        return;
+    }
+
     card.classList.add("is-entering");
 
     window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => {
-            card.classList.remove("is-entering");
-        });
+        card.classList.remove("is-entering");
     });
 }
 
@@ -81,6 +102,15 @@ function hideCard(card, onHidden) {
     clearHideTimer(card);
 
     if (card.hidden) {
+        if (onHidden) {
+            onHidden();
+        }
+        return;
+    }
+
+    if (FILTER_ANIMATION_MS === 0) {
+        card.hidden = true;
+        card.classList.remove("is-exiting");
         if (onHidden) {
             onHidden();
         }
@@ -123,10 +153,11 @@ function syncCodeFilterButton(button) {
 
 function applyProjectFilters(options = {}) {
     const { animate = true } = options;
+    const useAnimation = animate && (FILTER_ANIMATION_MS > 0 || REFLOW_ANIMATION_MS > 0);
     const buttons = document.querySelectorAll(".tab-button");
     const cards = document.querySelectorAll(".project-card");
     const emptyState = document.getElementById("projects_empty");
-    const previousRects = captureVisibleRects(cards);
+    const previousRects = useAnimation ? captureVisibleRects(cards) : new Map();
 
     let visibleCount = 0;
     let pendingHides = 0;
@@ -146,7 +177,7 @@ function applyProjectFilters(options = {}) {
         const matchesCodeStatus = shouldShowByCodeStatus(card);
         const visible = matchesCategory && matchesCodeStatus;
 
-        if (animate) {
+        if (useAnimation) {
             if (visible) {
                 showCard(card);
             } else {
@@ -177,7 +208,7 @@ function applyProjectFilters(options = {}) {
         }
     }
 
-    if (animate && pendingHides === 0) {
+    if (useAnimation && pendingHides === 0) {
         runReflowAnimation();
     }
 }
