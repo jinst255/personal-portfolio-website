@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="images/logo_small.png" type="image/png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projects - Justin Hair</title>
+    <link rel="stylesheet" href="styles/style.css">
+    <script src="scripts/layout.js" defer></script>
+    <script src="scripts/projects-tabs.js" defer></script>
+</head>
+<body>
+    <div id="site-header"></div>
+
+    <main class="projects-main">
+        <section id="projects_page">
+            <h1>Projects</h1>
+            <p>Use tabs to explore projects by category.</p>
+
+            <div class="project-tabs" role="tablist" aria-label="Project categories">
+                <button class="tab-button active" data-category="python" role="tab" aria-selected="true">Python</button>
+                <button class="tab-button" data-category="htmlcss" role="tab" aria-selected="false">HTML &amp; CSS</button>
+                <button class="tab-button" data-category="other" role="tab" aria-selected="false">Other</button>
+            </div>
+
+            <div class="project-grid">
+                <article class="project-card" data-category="python">
+                    <img src="images/Fence_daddy_automation.png" alt="Shipping Workflow Automation">
+                    <h3>Shipping Workflow Automation</h3>
+                    <p>Python + Selenium automation that reduced daily package scheduling time from 10 minutes to 2 minutes.</p>
+                    <span class="project-link unavailable" aria-label="Source code unavailable">Code unavailable (lost)</span>
+                </article>
+
+                <article class="project-card" data-category="python">
+                    <img src="images/Flappybird.png" alt="Flappy Bird AI Agent">
+                    <h3>Flappy Bird AI Agent</h3>
+                    <p>Python + machine learning reinforcement project that trained an autonomous game-playing agent.</p>
+                    <a class="project-link" href="https://github.com/Rotorwing/flappy-ai" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+                </article>
+
+                <article class="project-card" data-category="python">
+                    <img src="images/depth_image_of_tree.webp" alt="Video Depth Mapping Application">
+                    <h3>Video Depth Mapping Application</h3>
+                    <p>Python + OpenCV + Hugging Face depth-estimation integration for image/video depth output.</p>
+                    <span class="project-link pending" aria-label="Repository coming soon">GitHub upload soon</span>
+                </article>
+
+                <article class="project-card" data-category="python">
+                    <img src="images/undraw_handshake-deal_nwk6.png" alt="Trust and Document Automation Illustration">
+                    <h3>Trust &amp; Estate Document Automation</h3>
+                    <p>Python + Gradio application for legal/estate workflows with AI-assisted automation.</p>
+                    <span class="project-link confidential" aria-label="Confidential project">Confidential</span>
+                </article>
+
+                <article class="project-card" data-category="htmlcss">
+                    <img src="images/computer.jpeg" alt="Personal Portfolio Website">
+                    <h3>Personal Portfolio Website</h3>
+                    <p>Responsive personal website showcasing background, projects, and contact methods using HTML, CSS, and shared layout components.</p>
+                    <a class="project-link" href="index.html">Open Project</a>
+                </article>
+
+                <article class="project-card" data-category="htmlcss">
+                    <img src="images/me1.jpg" alt="ICE HTML and CSS projects">
+                    <h3>ICE: HTML &amp; CSS Exercises</h3>
+                    <p>Collection of coursework projects focused on layout systems, forms, galleries, and responsive design patterns.</p>
+                    <a class="project-link" href="ice.html">Open Project</a>
+                </article>
+
+                <article class="project-card" data-category="htmlcss">
+                    <img src="images/depth_image_of_tree.webp" alt="White Water Rafting Website">
+                    <h3>White Water Rafting Website (WWR)</h3>
+                    <p>Multi-page site project with navigation, branding, and page structure work using HTML/CSS.</p>
+                    <a class="project-link" href="WWR/index.html" target="_blank" rel="noopener noreferrer">Open Project</a>
+                </article>
+
+                <article class="project-card" data-category="other">
+                    <img src="images/TI84CE_AI_Demo_.of_a_1.png" alt="Hand-Coded Digit Classifier">
+                    <h3>Hand-Coded Digit Classifier</h3>
+                    <p>Built from scratch on TI-84+ CE with no libraries or IDE; pure algorithmic implementation.</p>
+                </article>
+
+                <article class="project-card" data-category="other">
+                    <img src="images/TI84_Engine_remake.png" alt="TI-83/TI-84 Zelda-Type Game Engine Remake">
+                    <h3>TI Game Engine Optimization</h3>
+                    <p>Low-level TI-BASIC optimization work delivering roughly 600% faster load performance.</p>
+                </article>
+            </div>
+
+            <p id="projects_empty" class="empty-state" hidden>No projects in this category yet.</p>
+        </section>
+    </main>
+
+    <div id="site-footer"></div>
+</body>
+</html>
