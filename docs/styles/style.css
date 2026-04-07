@@ -49,10 +49,11 @@ body {
     margin: 18px auto 34px auto;
     width: min(1180px, calc(100% - 32px));
     padding: 10px 12px;
+    overflow: visible;
     border: none;
     border-radius: 8px;
     background: linear-gradient(178deg, var(--accent1-color), #255258);
-    box-shadow: 10px 10px 9px rgba(0, 0, 0, 0.22);
+    box-shadow: 10px 10px 9px rgba(0, 0, 0, 0.1);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -300,7 +301,7 @@ Personal projects section
     font-family: var(--heading-font);
     color: var(--primary-color);
     font-size: 2.5em;
-    margin: 20px
+    margin: 20px;
 }
 
 /****************************
@@ -377,10 +378,12 @@ Personal projects section
     grid-column: 1;
     grid-row: 8;
 }
+
 #projects h3:nth-of-type(5) {
     grid-column: 1;
     grid-row: 9;
 }
+
 #projects p:nth-of-type(5) {
     grid-column: 1;
     grid-row: 10;
@@ -612,7 +615,7 @@ footer {
     width: min(1180px, calc(100% - 32px));
     margin: 34px auto 24px auto;
     background: linear-gradient(160deg, rgba(32, 40, 58, 0.9), rgba(23, 34, 52, 0.94));
-    padding: 26px 20px;
+    padding: 15px 20px;
     display: flex;
     justify-content: space-around;
     align-items: center;
@@ -959,6 +962,7 @@ footer img:hover {
     border: 1px solid rgba(220, 231, 239, 0.22);
     padding: 28px 30px 34px 30px;
     box-shadow: 0 20px 44px rgba(0, 0, 0, 0.24);
+    overflow: visible;
 }
 
 #projects_page h1 {
@@ -975,11 +979,21 @@ footer img:hover {
     font-family: var(--paragraph-font);
 }
 
+.project-controls {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 24px 0;
+}
+
 .project-tabs {
+    grid-column: 2;
     display: flex;
     justify-content: center;
     gap: 10px;
-    margin-bottom: 24px;
+    width: auto;
+    margin: 0;
     flex-wrap: wrap;
 }
 
@@ -999,10 +1013,46 @@ footer img:hover {
     color: black;
 }
 
+.code-filter-toggle {
+    grid-column: 3;
+    justify-self: end;
+    background-color: #2A2E3E;
+    color: var(--accent2-color);
+    border: 2px solid var(--accent2-color);
+    border-radius: 18px;
+    padding: 10px 14px;
+    font-family: var(--paragraph-font);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.code-filter-toggle.active {
+    background-color: var(--secondary-color);
+    color: black;
+}
+
+@media (hover: hover) {
+    .code-filter-toggle:hover {
+        background-color: var(--secondary-color);
+        color: black;
+    }
+}
+
+.code-filter-toggle.active {
+    box-shadow: 0 0 0 3px rgba(44, 217, 197, 0.25);
+}
+
+.code-filter-toggle:active {
+    transform: translateY(1px);
+}
+
 .project-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
+    column-gap: 22px;
+    row-gap: 36px;
+    align-items: start;
+    overflow: visible;
 }
 
 .project-card {
@@ -1011,18 +1061,56 @@ footer img:hover {
     border-radius: 14px;
     padding: 22px;
     box-shadow: 0 14px 28px rgba(0, 0, 0, 0.22);
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, opacity 0.24s ease, filter 0.24s ease;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 0;
+    overflow: hidden;
+}
+
+a.project-card {
+    display: flex;
+    flex-direction: column;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+a.project-card .project-link {
+    pointer-events: none;
+}
+
+a.project-card:hover {
+    color: inherit;
+}
+
+.project-card-link {
+    min-height: 0;
 }
 
 .project-card:hover {
-    transform: translateY(-8px) scale(1.01);
+    transform: none;
     box-shadow: 0 24px 38px rgba(0, 0, 0, 0.32);
     border-color: rgba(44, 217, 197, 0.55);
+    z-index: 2;
+}
+
+.project-card.is-entering,
+.project-card.is-exiting {
+    opacity: 0;
+    filter: blur(2px);
+    transform: scale(0.97);
+}
+
+.project-card.is-exiting {
+    pointer-events: none;
 }
 
 .project-card img {
+    display: block;
     width: 100%;
-    max-height: 220px;
+    height: 260px;
     object-fit: cover;
     border: 2px solid var(--accent2-color);
     border-radius: 10px;
@@ -1039,6 +1127,13 @@ footer img:hover {
     color: var(--text-main);
     font-family: var(--paragraph-font);
     line-height: 1.6;
+    min-height: 4.8em;
+    max-height: 4.8em;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
 }
 
 .project-link {
@@ -1056,6 +1151,11 @@ footer img:hover {
     background-color: var(--secondary-color);
     color: #0F172A;
     border-color: transparent;
+}
+
+.project-link,
+.project-card-link .project-link {
+    display: inline-block;
 }
 
 .project-link.confidential {
@@ -1088,6 +1188,16 @@ footer img:hover {
 .project-link.unavailable:hover,
 .project-link.pending:hover {
     transform: none;
+}
+
+.project-card[hidden] {
+    display: none !important;
+}
+
+#projects_page .project-card-link:hover .project-link {
+    background-color: var(--secondary-color);
+    color: #0F172A;
+    border-color: transparent;
 }
 
 .empty-state {
@@ -1141,7 +1251,11 @@ footer img:hover {
         flex-direction: column;
         align-items: flex-start;
     }
+    .ice-feature-card {
+        grid-template-columns: 1fr;
+    }
 
+    .ice-feature-card .main_button,
     #ice_demos .ice-card .main_button {
         justify-self: start;
     }
@@ -1155,9 +1269,34 @@ footer img:hover {
         grid-template-columns: 1fr;
     }
 
+    .project-controls {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 10px;
+    }
+
+    .project-tabs,
+    .code-filter-toggle {
+        grid-column: 1;
+    }
+
+    .code-filter-toggle {
+        justify-self: center;
+        width: 100%;
+        max-width: 380px;
+    }
+
+    .project-card img {
+        height: 230px;
+    }
+
     footer {
         flex-direction: column;
         gap: 12px;
+    }
+
+    footer p {
+        padding: 0;
     }
 
     .footer-social {
