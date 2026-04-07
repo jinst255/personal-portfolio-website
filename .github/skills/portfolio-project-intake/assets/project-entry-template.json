@@ -6,7 +6,7 @@
   "codeStatus": "public",
   "title": "Project Title",
   "description": "One-sentence impact-focused summary.",
-  "image": "images/example.png",
+  "image": "data/projects/images/example.png",
   "imageAlt": "Short accessible description of project image",
   "link": "https://github.com/example/repo",
   "openInNewTab": true,

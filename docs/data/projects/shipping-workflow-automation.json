@@ -5,7 +5,7 @@
   "codeStatus": "none",
   "title": "Shipping Workflow Automation",
   "description": "Python + Selenium automation that reduced daily package scheduling time from 10 minutes to 2 minutes.",
-  "image": "images/Fence_daddy_automation.png",
+  "image": "data/projects/images/Fence_daddy_automation.png",
   "imageAlt": "Shipping Workflow Automation",
   "link": "",
   "ctaText": "Code unavailable",

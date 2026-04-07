@@ -6,6 +6,8 @@ Rules:
 - One project per file.
 - File name should be: <id>.json
 - To delete a project, delete its JSON file.
+- Project images belong in: docs/data/projects/images/
+- Image paths in JSON should use: data/projects/images/<filename>
 
 Required fields:
 - id

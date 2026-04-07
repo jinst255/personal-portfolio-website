@@ -5,7 +5,7 @@
   "codeStatus": "soon",
   "title": "Video Depth Mapping Application",
   "description": "Python + OpenCV + Hugging Face depth-estimation integration for image/video depth output.",
-  "image": "images/depth_image_of_tree.webp",
+  "image": "data/projects/images/depth_image_of_tree.webp",
   "imageAlt": "Video Depth Mapping Application",
   "link": "",
   "ctaText": "GitHub upload soon",

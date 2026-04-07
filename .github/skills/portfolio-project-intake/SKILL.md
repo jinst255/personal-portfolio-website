@@ -18,7 +18,7 @@ One project = one JSON file.
 To remove a project later, delete that file.
 
 And, when needed, it can also:
-- add a new image file under docs/images/
+- add a new image file under docs/data/projects/images/
 - choose the right status/CTA values so filtering and labels work automatically
 
 ## Use When
@@ -55,7 +55,7 @@ Use filename convention:
 - docs/data/projects/<id>.json
 
 4. Place/update image if needed.
-Store images in docs/images/ and reference by relative path (images/...).
+Store images in docs/data/projects/images/ and reference by relative path (data/projects/images/...).
 
 5. Edit only project data files in docs/data/projects/.
 Never hardcode project cards in HTML.

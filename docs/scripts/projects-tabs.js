@@ -39,7 +39,7 @@ function normalizeProject(project, fallbackId) {
         codeStatus,
         title: project.title || "Untitled Project",
         description: project.description || "",
-        image: project.image || "images/computer.jpeg",
+        image: project.image || "data/projects/images/computer.jpeg",
         imageAlt: project.imageAlt || project.title || "Project image",
         link: hasLink ? project.link.trim() : "",
         openInNewTab: Boolean(project.openInNewTab),

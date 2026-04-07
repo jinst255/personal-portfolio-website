@@ -6,7 +6,7 @@
   "codeStatus": "none",
   "title": "Personal Portfolio Website",
   "description": "Responsive personal website showcasing background, projects, and contact methods using HTML, CSS, and shared layout components.",
-  "image": "images/computer.jpeg",
+  "image": "data/projects/images/computer.jpeg",
   "imageAlt": "Personal Portfolio Website",
   "link": "index.html",
   "openInNewTab": false,

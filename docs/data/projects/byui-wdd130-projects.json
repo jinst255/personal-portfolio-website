@@ -5,7 +5,7 @@
   "codeStatus": "public",
   "title": "BYU-Idaho WDD130 Projects",
   "description": "Collection of course projects from WWR and ICE, including layout, forms, gallery work, and site structure practice.",
-  "image": "images/byui_wdd130_exterior.jpg",
+  "image": "data/projects/images/byui_wdd130_exterior.jpg",
   "imageAlt": "University building exterior for BYU-Idaho WDD130 projects",
   "link": "ice.html",
   "openInNewTab": false,
