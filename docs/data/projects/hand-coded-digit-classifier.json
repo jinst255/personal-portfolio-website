@@ -1,0 +1,14 @@
+{
+  "id": "hand-coded-digit-classifier",
+  "sortOrder": 70,
+  "category": "other",
+  "codeStatus": "soon",
+  "title": "Hand-Coded Digit Classifier",
+  "description": "Built from scratch on TI-84+ CE with no libraries or IDE; the code is coming soon.",
+  "image": "images/TI84CE_AI_Demo_.of_a_1.png",
+  "imageAlt": "Hand-Coded Digit Classifier",
+  "link": "",
+  "ctaText": "GitHub upload soon",
+  "ctaStyle": "pending",
+  "ctaAriaLabel": "Repository coming soon"
+}

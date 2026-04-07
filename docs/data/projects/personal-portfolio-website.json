@@ -1,0 +1,14 @@
+{
+  "id": "personal-portfolio-website",
+  "sortOrder": 50,
+  "category": "htmlcss",
+  "categoryLabel": "HTML & CSS",
+  "codeStatus": "none",
+  "title": "Personal Portfolio Website",
+  "description": "Responsive personal website showcasing background, projects, and contact methods using HTML, CSS, and shared layout components.",
+  "image": "images/computer.jpeg",
+  "imageAlt": "Personal Portfolio Website",
+  "link": "index.html",
+  "openInNewTab": false,
+  "ctaText": "I made this website - you're looking at it"
+}

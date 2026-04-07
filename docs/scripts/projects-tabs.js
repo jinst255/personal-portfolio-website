@@ -1,12 +1,233 @@
-let activeCategory = "python";
+const PROJECTS_DIRECTORY_PATH = "data/projects/";
+let activeCategory = "";
 let showCodeReadyOnly = false;
+
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isLowPowerDevice =
     (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)
     || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+
 const FILTER_ANIMATION_MS = prefersReducedMotion ? 0 : (isLowPowerDevice ? 140 : 220);
 const REFLOW_ANIMATION_MS = prefersReducedMotion ? 0 : (isLowPowerDevice ? 160 : 240);
 const hideTimers = new WeakMap();
+
+function isExternalUrl(url) {
+    return /^https?:\/\//i.test(url);
+}
+
+function normalizeProject(project, fallbackId) {
+    const hasLink = typeof project.link === "string" && project.link.trim().length > 0;
+    const codeStatus = project.codeStatus || "none";
+    const parsedSortOrder = Number(project.sortOrder);
+
+    let ctaStyle = project.ctaStyle || "";
+    if (!ctaStyle && !hasLink) {
+        if (codeStatus === "private") {
+            ctaStyle = "confidential";
+        } else if (codeStatus === "soon") {
+            ctaStyle = "pending";
+        } else {
+            ctaStyle = "unavailable";
+        }
+    }
+
+    return {
+        id: project.id || fallbackId || "project-unknown",
+        sortOrder: Number.isFinite(parsedSortOrder) ? parsedSortOrder : Number.MAX_SAFE_INTEGER,
+        category: project.category || "other",
+        categoryLabel: project.categoryLabel || "",
+        codeStatus,
+        title: project.title || "Untitled Project",
+        description: project.description || "",
+        image: project.image || "images/computer.jpeg",
+        imageAlt: project.imageAlt || project.title || "Project image",
+        link: hasLink ? project.link.trim() : "",
+        openInNewTab: Boolean(project.openInNewTab),
+        ctaText: project.ctaText || (hasLink ? "Open Project" : "More info soon"),
+        ctaStyle,
+        ctaAriaLabel: project.ctaAriaLabel || "",
+    };
+}
+
+async function discoverProjectFiles() {
+    const response = await fetch(PROJECTS_DIRECTORY_PATH, { cache: "no-store" });
+    if (!response.ok) {
+        throw new Error(`Failed to discover project files: ${response.status}`);
+    }
+
+    const directoryHtml = await response.text();
+    const documentNode = new DOMParser().parseFromString(directoryHtml, "text/html");
+    const fileNames = Array.from(documentNode.querySelectorAll("a"))
+        .map((anchor) => anchor.getAttribute("href") || "")
+        .map((href) => href.split("?")[0].split("#")[0])
+        .map((href) => href.split("/").pop() || "")
+        .filter((name) => name.toLowerCase().endsWith(".json"));
+
+    const uniqueFileNames = Array.from(new Set(fileNames)).sort((left, right) => left.localeCompare(right));
+    return uniqueFileNames.map((name) => `${PROJECTS_DIRECTORY_PATH}${name}`);
+}
+
+function inferCategoryLabel(categoryKey) {
+    const normalized = String(categoryKey || "other").toLowerCase();
+    const knownLabels = {
+        python: "Python",
+        htmlcss: "HTML & CSS",
+        other: "Other",
+    };
+
+    if (knownLabels[normalized]) {
+        return knownLabels[normalized];
+    }
+
+    return normalized
+        .replace(/[-_]+/g, " ")
+        .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function deriveCategories(projects) {
+    const categories = [];
+    const seen = new Set();
+
+    projects.forEach((project) => {
+        const key = project.category || "other";
+        if (seen.has(key)) {
+            return;
+        }
+
+        seen.add(key);
+        categories.push({
+            key,
+            label: project.categoryLabel || inferCategoryLabel(key),
+        });
+    });
+
+    return categories;
+}
+
+function renderCategoryTabs(categories) {
+    const tabsContainer = document.getElementById("project_tabs");
+    if (!tabsContainer) return;
+
+    const fragment = document.createDocumentFragment();
+
+    categories.forEach((category) => {
+        const button = document.createElement("button");
+        const isActive = category.key === activeCategory;
+
+        button.className = isActive ? "tab-button active" : "tab-button";
+        button.dataset.category = category.key;
+        button.setAttribute("role", "tab");
+        button.setAttribute("aria-selected", isActive ? "true" : "false");
+        button.textContent = category.label;
+
+        fragment.appendChild(button);
+    });
+
+    tabsContainer.replaceChildren(fragment);
+}
+
+async function loadProjectsData() {
+    const projectFiles = await discoverProjectFiles();
+
+    if (!projectFiles.length) {
+        return [];
+    }
+
+    const projects = await Promise.all(
+        projectFiles.map(async (projectFilePath) => {
+            const response = await fetch(projectFilePath, { cache: "no-store" });
+            if (!response.ok) {
+                throw new Error(`Failed to load project file ${projectFilePath}: ${response.status}`);
+            }
+
+            const payload = await response.json();
+            const fallbackId = projectFilePath.split("/").pop().replace(/\.json$/i, "");
+            return normalizeProject(payload, fallbackId);
+        })
+    );
+
+    return projects.sort((left, right) => {
+        if (left.sortOrder !== right.sortOrder) {
+            return left.sortOrder - right.sortOrder;
+        }
+
+        return left.title.localeCompare(right.title);
+    });
+}
+
+function createProjectCard(project) {
+    const hasLink = Boolean(project.link);
+    const card = document.createElement(hasLink ? "a" : "article");
+
+    card.className = hasLink ? "project-card project-card-link" : "project-card";
+    card.dataset.category = project.category;
+    card.dataset.codeStatus = project.codeStatus;
+
+    if (hasLink) {
+        card.href = project.link;
+
+        if (project.openInNewTab || isExternalUrl(project.link)) {
+            card.target = "_blank";
+            card.rel = "noopener noreferrer";
+        }
+    }
+
+    const image = document.createElement("img");
+    image.src = project.image;
+    image.alt = project.imageAlt;
+
+    const heading = document.createElement("h3");
+    heading.textContent = project.title;
+
+    const description = document.createElement("p");
+    description.textContent = project.description;
+
+    const cta = document.createElement("span");
+    cta.className = project.ctaStyle ? `project-link ${project.ctaStyle}` : "project-link";
+    cta.textContent = project.ctaText;
+
+    if (project.ctaAriaLabel) {
+        cta.setAttribute("aria-label", project.ctaAriaLabel);
+    }
+
+    card.append(image, heading, description, cta);
+    return card;
+}
+
+function renderProjects(projects) {
+    const grid = document.getElementById("project_grid");
+    if (!grid) return;
+
+    const fragment = document.createDocumentFragment();
+    projects.forEach((project) => {
+        fragment.appendChild(createProjectCard(project));
+    });
+
+    grid.replaceChildren(fragment);
+    grid.dataset.loadState = "ready";
+    grid.setAttribute("aria-busy", "false");
+}
+
+function showLoadError() {
+    const grid = document.getElementById("project_grid");
+    const emptyState = document.getElementById("projects_empty");
+    const tabsContainer = document.getElementById("project_tabs");
+
+    if (grid) {
+        grid.replaceChildren();
+        grid.dataset.loadState = "error";
+        grid.setAttribute("aria-busy", "false");
+    }
+
+    if (tabsContainer) {
+        tabsContainer.replaceChildren();
+    }
+
+    if (emptyState) {
+        emptyState.hidden = false;
+        emptyState.textContent = "Unable to load project data right now.";
+    }
+}
 
 function captureVisibleRects(cards) {
     const rects = new Map();
@@ -151,12 +372,35 @@ function syncCodeFilterButton(button) {
         : "Show projects with public or coming-soon code";
 }
 
+function wireDynamicTabHandlers() {
+    const tabsContainer = document.getElementById("project_tabs");
+    if (!tabsContainer) {
+        return;
+    }
+
+    tabsContainer.addEventListener("click", (event) => {
+        const tabButton = event.target.closest(".tab-button");
+        if (!tabButton) {
+            return;
+        }
+
+        const nextCategory = tabButton.dataset.category;
+        if (!nextCategory || nextCategory === activeCategory) {
+            return;
+        }
+
+        activeCategory = nextCategory;
+        applyProjectFilters({ animate: true });
+    });
+}
+
 function applyProjectFilters(options = {}) {
     const { animate = true } = options;
     const useAnimation = animate && (FILTER_ANIMATION_MS > 0 || REFLOW_ANIMATION_MS > 0);
     const buttons = document.querySelectorAll(".tab-button");
     const cards = document.querySelectorAll(".project-card");
     const emptyState = document.getElementById("projects_empty");
+    const grid = document.getElementById("project_grid");
     const previousRects = useAnimation ? captureVisibleRects(cards) : new Map();
 
     let visibleCount = 0;
@@ -195,17 +439,16 @@ function applyProjectFilters(options = {}) {
             card.hidden = !visible;
         }
 
-        if (visible) visibleCount += 1;
+        if (visible) {
+            visibleCount += 1;
+        }
     });
 
-    if (emptyState) {
+    if (emptyState && (!grid || grid.dataset.loadState !== "error")) {
         emptyState.hidden = visibleCount > 0;
-
-        if (!showCodeReadyOnly) {
-            emptyState.textContent = "No projects in this category yet.";
-        } else {
-            emptyState.textContent = "No public or coming-soon code projects in this category.";
-        }
+        emptyState.textContent = !showCodeReadyOnly
+            ? "No projects in this category yet."
+            : "No public or coming-soon code projects in this category.";
     }
 
     if (useAnimation && pendingHides === 0) {
@@ -213,18 +456,10 @@ function applyProjectFilters(options = {}) {
     }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-    const buttons = document.querySelectorAll(".tab-button");
+document.addEventListener("DOMContentLoaded", async () => {
     const codeFilterToggle = document.getElementById("code_filter_toggle");
 
-    if (!buttons.length) return;
-
-    buttons.forEach((button) => {
-        button.addEventListener("click", () => {
-            activeCategory = button.dataset.category;
-            applyProjectFilters({ animate: true });
-        });
-    });
+    wireDynamicTabHandlers();
 
     if (codeFilterToggle) {
         codeFilterToggle.addEventListener("click", () => {
@@ -236,5 +471,19 @@ document.addEventListener("DOMContentLoaded", () => {
         syncCodeFilterButton(codeFilterToggle);
     }
 
-    applyProjectFilters({ animate: false });
+    try {
+        const projects = await loadProjectsData();
+        const categories = deriveCategories(projects);
+
+        if (categories.length && (!activeCategory || !categories.some((category) => category.key === activeCategory))) {
+            activeCategory = categories[0].key;
+        }
+
+        renderCategoryTabs(categories);
+        renderProjects(projects);
+        applyProjectFilters({ animate: false });
+    } catch (error) {
+        console.error(error);
+        showLoadError();
+    }
 });

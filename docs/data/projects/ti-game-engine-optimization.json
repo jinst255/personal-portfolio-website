@@ -1,0 +1,13 @@
+{
+  "id": "ti-game-engine-optimization",
+  "sortOrder": 80,
+  "category": "other",
+  "codeStatus": "public",
+  "title": "TI Game Engine Optimization",
+  "description": "Low-level TI-BASIC optimization work delivering roughly 600% faster load performance.",
+  "image": "images/TI84_Engine_remake.png",
+  "imageAlt": "TI-83/TI-84 Zelda-Type Game Engine Remake",
+  "link": "https://github.com/jinst255/Ti-83-Ti-84-Zelda-Type-Game-Engine-Remake",
+  "openInNewTab": true,
+  "ctaText": "View on GitHub"
+}

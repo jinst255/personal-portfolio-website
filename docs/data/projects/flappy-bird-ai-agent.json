@@ -1,0 +1,13 @@
+{
+  "id": "flappy-bird-ai-agent",
+  "sortOrder": 20,
+  "category": "python",
+  "codeStatus": "public",
+  "title": "Flappy Bird AI Agent",
+  "description": "Python + machine learning reinforcement project that trained an autonomous game-playing agent.",
+  "image": "images/Flappybird.png",
+  "imageAlt": "Flappy Bird AI Agent",
+  "link": "https://github.com/Rotorwing/flappy-ai",
+  "openInNewTab": true,
+  "ctaText": "View on GitHub"
+}

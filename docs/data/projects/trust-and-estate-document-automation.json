@@ -1,0 +1,14 @@
+{
+  "id": "trust-and-estate-document-automation",
+  "sortOrder": 40,
+  "category": "python",
+  "codeStatus": "private",
+  "title": "Trust & Estate Document Automation",
+  "description": "Python + Gradio application for legal/estate workflows with AI-assisted automation.",
+  "image": "images/undraw_handshake-deal_nwk6.png",
+  "imageAlt": "Trust and Document Automation Illustration",
+  "link": "",
+  "ctaText": "Confidential",
+  "ctaStyle": "confidential",
+  "ctaAriaLabel": "Confidential project"
+}
