@@ -1,4 +1,5 @@
 const PROJECTS_DIRECTORY_PATH = "data/projects/";
+const PROJECTS_MANIFEST_PATH = `${PROJECTS_DIRECTORY_PATH}index.json`;
 let activeCategory = "";
 let showCodeReadyOnly = false;
 
@@ -49,22 +50,63 @@ function normalizeProject(project, fallbackId) {
     };
 }
 
-async function discoverProjectFiles() {
+function normalizeProjectFileNames(fileNames) {
+    const normalizedNames = fileNames
+        .map((name) => String(name || "").trim())
+        .filter((name) => name.length > 0)
+        .map((name) => name.split("?")[0].split("#")[0])
+        .map((name) => name.split("/").pop() || "")
+        .filter((name) => name.toLowerCase().endsWith(".json") && name.toLowerCase() !== "index.json");
+
+    return Array.from(new Set(normalizedNames)).sort((left, right) => left.localeCompare(right));
+}
+
+async function discoverProjectFilesFromManifest() {
+    const response = await fetch(PROJECTS_MANIFEST_PATH, { cache: "no-store" });
+    if (!response.ok) {
+        throw new Error(`Failed to load manifest ${PROJECTS_MANIFEST_PATH}: ${response.status}`);
+    }
+
+    const payload = await response.json();
+    if (!Array.isArray(payload)) {
+        throw new Error(`Manifest ${PROJECTS_MANIFEST_PATH} must be a JSON array of file names.`);
+    }
+
+    const fileNames = normalizeProjectFileNames(payload);
+    return fileNames.map((name) => `${PROJECTS_DIRECTORY_PATH}${name}`);
+}
+
+async function discoverProjectFilesFromDirectoryListing() {
     const response = await fetch(PROJECTS_DIRECTORY_PATH, { cache: "no-store" });
     if (!response.ok) {
-        throw new Error(`Failed to discover project files: ${response.status}`);
+        throw new Error(`Failed to discover project files from directory listing: ${response.status}`);
     }
 
     const directoryHtml = await response.text();
     const documentNode = new DOMParser().parseFromString(directoryHtml, "text/html");
-    const fileNames = Array.from(documentNode.querySelectorAll("a"))
-        .map((anchor) => anchor.getAttribute("href") || "")
-        .map((href) => href.split("?")[0].split("#")[0])
-        .map((href) => href.split("/").pop() || "")
-        .filter((name) => name.toLowerCase().endsWith(".json"));
+    const fileNames = normalizeProjectFileNames(
+        Array.from(documentNode.querySelectorAll("a")).map((anchor) => anchor.getAttribute("href") || "")
+    );
 
-    const uniqueFileNames = Array.from(new Set(fileNames)).sort((left, right) => left.localeCompare(right));
-    return uniqueFileNames.map((name) => `${PROJECTS_DIRECTORY_PATH}${name}`);
+    return fileNames.map((name) => `${PROJECTS_DIRECTORY_PATH}${name}`);
+}
+
+async function discoverProjectFiles() {
+    try {
+        const fromManifest = await discoverProjectFilesFromManifest();
+        if (fromManifest.length) {
+            return fromManifest;
+        }
+    } catch (manifestError) {
+        console.warn("Projects manifest unavailable, falling back to directory listing.", manifestError);
+    }
+
+    try {
+        return await discoverProjectFilesFromDirectoryListing();
+    } catch (listingError) {
+        const details = listingError && listingError.message ? ` ${listingError.message}` : "";
+        throw new Error(`Unable to discover project JSON files from manifest or directory listing.${details}`);
+    }
 }
 
 function inferCategoryLabel(categoryKey) {
